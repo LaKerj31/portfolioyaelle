@@ -143,22 +143,25 @@
   .home { counter-reset: sec; }
   .sec { padding: clamp(4rem, 9vw, 8rem) var(--pad); scroll-margin-top: var(--nav-h); }
   .sec--mist { background: var(--mist); }
-  .sec-head { display: flex; align-items: baseline; gap: clamp(1rem, 2.5vw, 2rem); border-top: 1px solid var(--ink); padding-top: 1rem; margin-bottom: clamp(2rem, 4.6vw, 3.6rem); }
+  /* Cadrage : au clic sur un onglet, le titre d'une rubrique et son premier écran sont centrés sous la barre
+     (même marge en haut et en bas). Quand l'écran est trop bas pour les montrer en entier, le script règle
+     --k (0 = taille normale, 1 = au plus serré) sur la rubrique, et les formats --card-ar, --strip-ar, --feat-ar. */
+  .sec-head { display: flex; align-items: baseline; gap: clamp(1rem, 2.5vw, 2rem); border-top: 1px solid var(--ink); padding-top: 1rem; margin-bottom: clamp(2rem, min(4.6vw, 5vh), 3.6rem); }
   .sec-head__num { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.2em; color: var(--mute); }
   .sec-head__num::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); }
-  .sec-head__title { font-family: var(--display); font-weight: 400; font-size: clamp(2.4rem, 5.6vw, 5rem); line-height: var(--d-lh); padding-bottom: var(--d-foot); margin-top: var(--d-head); color: var(--ink); }
+  .sec-head__title { font-family: var(--display); font-weight: 400; font-size: clamp(2.4rem, min(5.6vw, 8.5vh), 5rem); line-height: var(--d-lh); padding-bottom: var(--d-foot); margin-top: var(--d-head); color: var(--ink); }
 
   /* Expérience à la une */
   .feature { display: grid; grid-template-columns: minmax(0, 1fr); background: var(--charcoal); color: var(--on-dark); text-decoration: none; overflow: hidden; }
   .feature.has-media { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
-  .feature.has-media .feature__title { font-size: clamp(3.2rem, 6.6vw, 6.4rem); }
-  .feature__body { display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(2rem, 5vw, 4.5rem); min-height: clamp(21rem, 38vw, 32rem); }
+  .feature.has-media .feature__title { font-size: calc(clamp(3.2rem, 6.6vw, 6.4rem) * (1 - 0.25 * var(--k, 0))); }
+  .feature__body { display: flex; flex-direction: column; justify-content: flex-end; padding: calc(clamp(2rem, 5vw, 4.5rem) * (1 - 0.35 * var(--k, 0))); min-height: calc(clamp(21rem, 38vw, 32rem) * (1 - 0.45 * var(--k, 0))); }
   .feature__title { font-family: var(--display); font-weight: 400; font-size: clamp(3.4rem, 9.5vw, 9rem); line-height: var(--d-lh); margin: calc(0.5rem + var(--d-head)) 0 var(--after-title); padding-bottom: var(--d-foot); }
   /* Logo posé à droite d'un titre : centré sur la hauteur des capitales, passe à la ligne s'il n'a pas la place */
   .brandmark { display: inline-block; height: 0.5em; width: auto; max-width: none; vertical-align: 0.18em; }
   .feature__role { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
   .feature__text { max-width: 36em; margin-top: 0.8rem; font-size: 0.95rem; color: var(--on-dark-mute); }
-  .feature__cta { display: inline-flex; align-items: center; gap: 0.8rem; margin-top: 2rem; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+  .feature__cta { display: inline-flex; align-items: center; gap: 0.8rem; margin-top: calc(2rem * (1 - 0.4 * var(--k, 0))); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
   .feature__cta::after { content: ""; width: 44px; height: 1px; background: currentColor; transition: width .4s var(--ease); }
   .feature:hover .feature__cta::after { width: 80px; }
   .feature__media { position: relative; min-height: 18rem; overflow: hidden; }
@@ -168,7 +171,7 @@
   /* Cartes des projets */
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.6rem, 5vw, 4.6rem) clamp(1.4rem, 3.4vw, 3.4rem); }
   .card { display: block; text-decoration: none; color: inherit; }
-  .card__media { position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--mist); }
+  .card__media { position: relative; aspect-ratio: var(--card-ar, 16/9); overflow: hidden; background: var(--mist); }
   .card__media img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter .6s, transform 1s var(--ease); }
   .card:hover .card__media img, .card:focus-visible .card__media img, .card.is-center .card__media img { filter: grayscale(0); }
   .card:hover .card__media img { transform: scale(1.03); }
@@ -184,17 +187,17 @@
   .card__text { max-width: 36em; margin-top: var(--after-title-s); font-size: 0.9rem; color: var(--mute); }
 
   /* Photographie (aperçu sur l'accueil) */
-  .teaser { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .teaser { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; margin-bottom: calc(clamp(2rem, 4vw, 3rem) * (1 - 0.3 * var(--k, 0))); }
   .teaser p { max-width: 40em; }
   .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.5rem, 1.2vw, 1rem); }
-  .strip a { display: block; aspect-ratio: 4/5; overflow: hidden; background: var(--mist); }
+  .strip a { display: block; aspect-ratio: var(--strip-ar, 4/5); overflow: hidden; background: var(--mist); }
   .strip img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter .6s, transform 1s var(--ease); }
   .strip a:hover img, .strip a.is-center img { filter: grayscale(0); }
   .strip a:hover img { transform: scale(1.04); }
 
   /* Compétences */
-  .skills { display: grid; grid-template-columns: 1.05fr 1.2fr 0.95fr; gap: clamp(2.5rem, 5vw, 4.5rem) clamp(2rem, 4vw, 4rem); align-items: start; }
-  .skills__col > .label { display: block; padding-bottom: 0.9rem; margin-bottom: 1.4rem; border-bottom: 1px solid var(--line); }
+  .skills { display: grid; grid-template-columns: 1.05fr 1.2fr 0.95fr; gap: calc(clamp(2.5rem, 5vw, 4.5rem) * (1 - 0.5 * var(--k, 0))) clamp(2rem, 4vw, 4rem); align-items: start; }
+  .skills__col > .label { display: block; padding-bottom: 0.9rem; margin-bottom: calc(1.4rem * (1 - 0.4 * var(--k, 0))); border-bottom: 1px solid var(--line); }
   .edu { display: flex; flex-direction: column; gap: 1.2rem; }
   .edu li { display: flex; gap: 1.2rem; }
   .edu__year { min-width: 76px; padding-top: 0.2rem; font-size: 0.68rem; letter-spacing: 0.1em; color: var(--mute); }
@@ -362,7 +365,7 @@
     .hero__visual { padding: 3rem var(--pad) 4rem; }
     .hero__portrait { width: min(78%, 340px); }
     .feature.has-media { grid-template-columns: 1fr; }
-    .feature__media { order: -1; min-height: 0; aspect-ratio: 16/10; }
+    .feature__media { order: -1; min-height: 0; aspect-ratio: var(--feat-ar, 16/10); }
     .pbody, .contact__grid { grid-template-columns: 1fr; }
     .teaser { grid-template-columns: 1fr; align-items: start; }
     .masonry { column-count: 2; }
@@ -872,7 +875,7 @@ const persoApercu = function () {
 const $ = function (s, r) { return (r || document).querySelector(s); };
 const $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 const esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-const state = { lang: 'fr', view: null, homeY: 0, viaClick: false, first: true };
+const state = { lang: 'fr', view: null, homeY: 0, viaClick: false, first: true, frame: null, fitKey: '', fitH: 0, fonts: false };
 try { const saved = localStorage.getItem('yg-lang'); if (saved === 'fr' || saved === 'en') state.lang = saved; } catch (e) {}
 const t = function (k) { return I18N[state.lang][k] !== undefined ? I18N[state.lang][k] : I18N.fr[k]; };
 const L = function (o) { return typeof o === 'string' ? o : (o[state.lang] !== undefined ? o[state.lang] : o.fr); };
@@ -1025,6 +1028,107 @@ function renderPhoto() {
 const VIEWS = { home: $('#view-home'), project: $('#view-project'), canal: $('#view-canal'), photo: $('#view-photo') };
 function jump(y) { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
 
+/* ══ CADRAGE DES RUBRIQUES ══
+   Au clic sur un onglet, on montre le « premier écran » de la rubrique, du filet au-dessus de son titre jusqu'au
+   bas de l'élément ci-dessous, centré sous la barre du haut : même marge en haut et en bas.
+   - Projets : la première rangée de cartes en entier (deux si l'écran est haut), sans le début de la suivante ;
+     l'écart entre les rangées s'agrandit s'il le faut pour la laisser sous l'écran.
+   - Écran trop bas : la rubrique se resserre (--k) jusqu'à tenir ; si même au plus serré elle ne tient pas,
+     elle garde sa taille normale et son titre se place en haut de l'écran. */
+const FRAMES = { experiences: '#feature', projets: '#project-grid', photographie: '#photo-strip', competences: '.skills', contact: '.contact__grid' };
+const framed = {};                                   /* par rubrique : nombre de rangées de cartes montrées */
+const pageTop = function (el) { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
+const frameMargin = function (room) { return Math.max(16, Math.min(28, room * 0.035)); };
+const cardRows = function (grid) {
+  const rows = [];
+  $$('.card', grid).forEach(function (c) {
+    const y = pageTop(c), last = rows[rows.length - 1];
+    if (last && Math.abs(last.top - y) < 2) last.bottom = Math.max(last.bottom, y + c.offsetHeight);
+    else rows.push({ top: y, bottom: y + c.offsetHeight });
+  });
+  return rows;
+};
+/* Règle chaque rubrique pour la taille d'écran du moment. « tall » : refaire aussi quand seule la hauteur a changé
+   (sur téléphone, elle change dès que les barres du navigateur rentrent : on ne le fait alors qu'au clic sur un onglet). */
+function fitSections(tall) {
+  if (VIEWS.home.hidden) return;
+  const key = [window.innerWidth, state.lang, state.fonts].join('|'), h = window.innerHeight;
+  if (key === state.fitKey && (h === state.fitH || !tall)) return;
+  state.fitKey = key; state.fitH = h;
+  const y0 = window.scrollY, navH = nav.offsetHeight, room = h - navH, m = frameMargin(room);
+  Object.keys(FRAMES).forEach(function (id) {
+    const sec = document.getElementById(id), body = sec && $(FRAMES[id], sec);
+    if (!body || sec.hidden) return;
+    const head = $('.sec-head', sec), grid = id === 'projets' ? body : null;
+    let cur = 0;
+    const setK = function (k) {
+      cur = k;
+      if (!k) { ['--k', '--card-ar', '--strip-ar', '--feat-ar'].forEach(function (v) { sec.style.removeProperty(v); }); return; }
+      sec.style.setProperty('--k', k.toFixed(3));
+      sec.style.setProperty('--card-ar', '16 / ' + (9 - 2.7 * k).toFixed(3));
+      sec.style.setProperty('--strip-ar', '4 / ' + (5 - 2 * k).toFixed(3));
+      sec.style.setProperty('--feat-ar', '16 / ' + (10 - 3 * k).toFixed(3));
+    };
+    /* Hauteur du premier écran (une rangée de cartes pour les projets) */
+    const block = function () { return (grid ? cardRows(grid)[0].bottom : pageTop(body) + body.offsetHeight) - pageTop(head); };
+    if (grid) grid.style.rowGap = '';
+    setK(0);
+    if (block() > room - 2 * m) {
+      setK(1);
+      if (block() > room - 12) setK(0);                             /* ne tient pas, même au plus serré */
+      else if (block() <= room - 2 * m) {                           /* le plus petit resserrement qui suffit */
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; setK(mid); if (block() <= room - 2 * m) hi = mid; else lo = mid; }
+        setK(hi);
+      }
+    }
+    framed[id] = 1;
+    if (grid) {
+      const top = pageTop(head), gap = parseFloat(getComputedStyle(grid).rowGap) || 0, limit = room - 2 * m;
+      let rows = cardRows(grid), n = 1;
+      while (n < rows.length && rows[n].bottom - top <= limit) n++;
+      /* Écart entre les rangées qui laisse la rangée suivante sous l'écran */
+      const need = function () { return (room - (rows[n - 1].bottom - top - (n - 1) * gap) + 16) / (n + 1); };
+      /* Il manque peu pour montrer une rangée de plus : on resserre légèrement les vignettes plutôt que d'écarter beaucoup les rangées. */
+      if (n < rows.length && !cur && need() > 1.5 * gap) {
+        const fits = function (k) { setK(k); return cardRows(grid)[n].bottom - top <= limit; };
+        if (fits(0.6)) {
+          let lo = 0, hi = 0.6;
+          for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; }
+          setK(hi); n++;
+        } else setK(0);
+        rows = cardRows(grid);
+      }
+      framed[id] = n;
+      if (n < rows.length && need() > gap) grid.style.rowGap = Math.ceil(need()) + 'px';
+    }
+  });
+  if (window.scrollY !== y0) jump(y0);
+}
+/* Position de défilement qui centre le premier écran d'une rubrique sous la barre du haut. */
+function sectionY(sec) {
+  const navH = nav.offsetHeight, body = FRAMES[sec.id] && $(FRAMES[sec.id], sec);
+  if (!body) return Math.max(0, pageTop(sec) - navH + 1);
+  const head = $('.sec-head', sec), top = pageTop(head), room = window.innerHeight - navH;
+  let bottom = pageTop(body) + body.offsetHeight;
+  if (sec.id === 'projets') { const rows = cardRows(body); bottom = rows[Math.min(framed.projets || 1, rows.length) - 1].bottom; }
+  const free = (room - (bottom - top)) / 2;
+  return Math.max(0, Math.round(top - navH - (free >= 6 ? free : frameMargin(room))));
+}
+function frameTo(sec, smooth) {
+  const y = sectionY(sec);
+  if (smooth && !reduce) window.scrollTo({ top: y, left: 0, behavior: 'smooth' }); else jump(y);
+  state.frame = sec;
+}
+/* La mise en page vient de changer (fenêtre, police) : si l'on n'a pas bougé depuis le clic sur l'onglet, on recadre. */
+function reframe() {
+  fitSections(true);
+  if (state.frame && state.view === 'home' && !state.frame.hidden) frameTo(state.frame, false);
+}
+['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function (ev) {
+  window.addEventListener(ev, function () { state.frame = null; }, { capture: true, passive: true });
+});
+
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   const viaClick = state.viaClick, first = state.first, from = state.view;
@@ -1049,11 +1153,10 @@ function route() {
   Object.keys(VIEWS).forEach(function (k) { VIEWS[k].hidden = k !== view; });
   state.view = view;
 
+  state.frame = null;
+  if (view === 'home') fitSections(!touchOnly || viaClick || first);
   if (view !== 'home') { jump(0); }
-  else if (section && !section.hidden && (viaClick || first)) {
-    if (from === 'home' && !first) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    else jump(section.getBoundingClientRect().top + window.scrollY - $('#nav').offsetHeight + 1);
-  }
+  else if (section && !section.hidden && (viaClick || first)) frameTo(section, from === 'home' && !first);
   else if (viaClick || first) { if (from === 'home') window.scrollTo({ top: 0, behavior: 'smooth' }); else jump(0); }
   else if (from !== 'home') jump(state.homeY);          /* retour arrière : on revient où on était */
   onScroll(); observe();
@@ -1098,7 +1201,7 @@ $('#lang-btn').addEventListener('click', function () {
   if (state.view === 'canal') renderCanal();
   if (state.view === 'photo') renderPhoto();
   if (state.view === 'home') document.title = t('title.home');
-  observe(true); jump(y);
+  observe(true); fitSections(true); jump(y);
 });
 
 /* Bouton de lecture posé sur l'affiche d'un extrait */
@@ -1240,6 +1343,15 @@ function playIntro() {
 /* ══ DÉMARRAGE ══ */
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 renderStatic(); renderHome(); route(); playIntro();
+let fitTimer = 0, fitWidth = window.innerWidth;
+window.addEventListener('resize', function () {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(function () {
+    const same = window.innerWidth === fitWidth; fitWidth = window.innerWidth;
+    if (!(touchOnly && same)) reframe();          /* téléphone : ce ne sont que les barres du navigateur qui bougent */
+  }, 140);
+});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { state.fonts = true; reframe(); });
 })();
 </script>
 </body>
