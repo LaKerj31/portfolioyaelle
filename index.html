@@ -296,7 +296,7 @@
      formats, donc toutes les photos ont la même hauteur. Le script choisit le découpage en rangées pour que l'écran
      d'arrivée montre des rangées entières, la suivante juste sous l'écran ; pour tomber juste, le bandeau prend un
      peu de hauteur (--air) ou la page se resserre un peu (--col). */
-  #view-photo { --jg: clamp(0.5rem, 1.1vw, 1rem); }
+  #view-photo, .jrows { --jg: clamp(0.5rem, 1.1vw, 1rem); }
   #view-photo .wrap { max-width: var(--col, 1440px); }
   .phead--slim { padding-top: calc(var(--nav-h) + clamp(0.9rem, 2.4vh, 1.5rem) + var(--air, 0px) / 2); padding-bottom: calc(clamp(0.9rem, 2.4vh, 1.5rem) + var(--air, 0px) / 2); }
   .phead__top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
@@ -923,7 +923,8 @@ const galleryHTML = function (list, alt, cls) {
       '<img src="' + asset(s) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async"' + dims(s) + '></button>';
   }).join('') + '</div>';
 };
-/* Photos en rangées (galerie Photographie) : une seule rangée au départ, fitGallery() fait le découpage. */
+/* Photos en rangées (galerie Photographie, photos de tournage Canal+) : une seule rangée au départ,
+   fitGallery() ou fitRows() fait le découpage. */
 const rowsHTML = function (list, alt) {
   const gid = galleries.push(list) - 1;
   return '<div class="jrows"><div class="jrow">' + list.map(function (p, i) {
@@ -1031,7 +1032,7 @@ function renderCanal() {
             '<p class="clip__role"><span class="label">' + esc(t('canal.role')) + '</span>' + esc(L(c.role)) + '</p></figcaption></figure>';
         }).join('') + '</div></section>' : '') +
       (photos.length ? '<section class="gsec"><div class="gsec__head"><h2 class="gsec__title">' + esc(t('canal.photos')) + '</h2><span class="gsec__count">' + photos.length + ' ' + esc(t('p.photos')) + '</span></div>' +
-        galleryHTML(photos, t('canal.photos') + ' — Super Plan', 'masonry') + '</section>' : '') +
+        rowsHTML(photos, t('canal.photos') + ' — Super Plan') + '</section>' : '') +
     '</div></div>' +
     '<nav class="pnav" aria-label="Navigation">' +
       '<a class="pnav__side" href="#/s/experiences"><span class="pnav__dir">← ' + esc(t('back.home')) + '</span><span class="pnav__title">' + esc(t('exp.title')) + '</span></a>' +
@@ -1187,25 +1188,20 @@ function frameTo(sec, smooth) {
 }
 /* La mise en page vient de changer (fenêtre, police) : si l'on n'a pas bougé depuis le clic sur l'onglet, on recadre. */
 function reframe() {
-  fitSections(true); fitGallery();
+  fitSections(true); fitGallery(); fitRows();
   if (state.frame && state.view === 'home' && !state.frame.hidden) frameTo(state.frame, false);
 }
 ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function (ev) {
   window.addEventListener(ev, function () { state.frame = null; }, { capture: true, passive: true });
 });
 
-/* ══ GALERIE EN RANGÉES (Photographie) ══
-   Le découpage en rangées est choisi pour que l'écran d'arrivée montre le bandeau puis des rangées entières, la
-   suivante commençant juste sous l'écran. Entre deux découpages, les rangées suivent la largeur toutes seules.
-   Sur écran tactile (la hauteur bouge avec les barres du navigateur), on veille seulement à ce que la première
-   rangée tienne à l'écran. */
-function fitGallery(again) {
-  const view = VIEWS.photo, box = $('.jrows', view);
-  if (view.hidden || !box) return;
-  const head = $('.phead', view), items = $$('button', box), N = items.length, wide = view.clientWidth;
+/* ══ GALERIES EN RANGÉES ══
+   Chaque rangée occupe toute la largeur et chaque photo garde son format ; le script ne choisit que le découpage
+   en rangées, et entre deux découpages les rangées suivent la largeur toutes seules. */
+function rowTools(box) {
+  const items = $$('button', box), N = items.length;
   const ar = items.map(function (b) { return +b.getAttribute('data-ar') || 1.5; });
-  view.style.removeProperty('--col'); view.style.removeProperty('--air');
-  const g = parseFloat(getComputedStyle(box).rowGap) || 0, W = box.clientWidth, navH = nav.offsetHeight;
+  const g = parseFloat(getComputedStyle(box).rowGap) || 0, W = box.clientWidth;
   const sum = function (r) { let s = 0; for (let k = r[0]; k < r[1]; k++) s += ar[k]; return s; };
   /* Hauteur des n premières rangées pour une page de largeur w (elle suit w en ligne droite) */
   const tall = function (rows, n, w) { let h = (n - 1) * g; for (let r = 0; r < n; r++) h += (w - (rows[r][1] - rows[r][0] - 1) * g) / sum(rows[r]); return h; };
@@ -1223,9 +1219,42 @@ function fitGallery(again) {
     for (let j = N; j > 0; j = from[j]) rows.unshift([from[j], j]);
     return rows;
   };
+  /* Hauteur de rangée visée : environ un tiers de la largeur, sans dépasser « most » */
+  const aim = function (most) { return Math.max(120, Math.min(Math.max(220, Math.min(480, 0.34 * W)), most)); };
+  /* Range les photos dans les rangées choisies (sans les recharger) */
+  const place = function (rows) {
+    const sig = rows.join('|');
+    if (box.getAttribute('data-rows') === sig) return;
+    const frag = document.createDocumentFragment();
+    rows.forEach(function (r) {
+      const row = document.createElement('div');
+      row.className = 'jrow';
+      for (let k = r[0]; k < r[1]; k++) row.appendChild(items[k]);
+      frag.appendChild(row);
+    });
+    box.textContent = ''; box.appendChild(frag); box.setAttribute('data-rows', sig);
+  };
+  return { g: g, W: W, tall: tall, cut: cut, aim: aim, place: place };
+}
+/* Photos de tournage de la page Canal+ : des rangées d'environ un tiers de la largeur, qui tiennent en entier à l'écran. */
+function fitRows() {
+  const box = $('.jrows', VIEWS.canal);
+  if (VIEWS.canal.hidden || !box) return;
+  const T = rowTools(box);
+  T.place(T.cut(T.aim(window.innerHeight - nav.offsetHeight - 2 * T.g)));
+}
+/* Galerie Photographie : le découpage est choisi pour que l'écran d'arrivée montre le bandeau puis des rangées
+   entières, la suivante commençant juste sous l'écran. Sur écran tactile (la hauteur bouge avec les barres du
+   navigateur), on veille seulement à ce que la première rangée tienne à l'écran. */
+function fitGallery(again) {
+  const view = VIEWS.photo, box = $('.jrows', view);
+  if (view.hidden || !box) return;
+  const head = $('.phead', view), wide = view.clientWidth, navH = nav.offsetHeight;
+  view.style.removeProperty('--col'); view.style.removeProperty('--air');
+  const T = rowTools(box), g = T.g, W = T.W, tall = T.tall, cut = T.cut;
   const choose = function (band) {
     const fill = window.innerHeight - band - 2 * g + 2;             /* à remplir : la rangée suivante commence 2 px sous l'écran */
-    const pref = Math.max(120, Math.min(Math.max(220, Math.min(480, 0.34 * W)), fill));   /* hauteur de rangée visée */
+    const pref = T.aim(fill);                                       /* hauteur de rangée visée */
     const amax = Math.min(110, 0.6 * (band - navH)), wmin = 0.75 * W;
     let pick = null;
     if (!touchOnly && fill >= 120) {
@@ -1263,17 +1292,7 @@ function fitGallery(again) {
     band = now;
   }
   if (pick.air > 0.5) view.style.setProperty('--air', pick.air.toFixed(1) + 'px');
-  const sig = pick.rows.join('|');
-  if (box.getAttribute('data-rows') !== sig) {
-    const frag = document.createDocumentFragment();
-    pick.rows.forEach(function (r) {
-      const row = document.createElement('div');
-      row.className = 'jrow';
-      for (let k = r[0]; k < r[1]; k++) row.appendChild(items[k]);
-      frag.appendChild(row);
-    });
-    box.textContent = ''; box.appendChild(frag); box.setAttribute('data-rows', sig);
-  }
+  T.place(pick.rows);
   /* Les rangées posées, la barre de défilement a pu apparaître et rétrécir la page : on refait le calcul une fois. */
   if (again !== true && view.clientWidth !== wide) fitGallery(true);
 }
@@ -1304,6 +1323,7 @@ function route() {
 
   state.frame = null;
   if (view === 'photo') fitGallery();
+  if (view === 'canal') fitRows();
   if (view === 'home') fitSections(!touchOnly || viaClick || first);
   if (view !== 'home') { jump(0); }
   else if (section && !section.hidden && (viaClick || first)) frameTo(section, from === 'home' && !first);
@@ -1351,7 +1371,7 @@ $('#lang-btn').addEventListener('click', function () {
   if (state.view === 'canal') renderCanal();
   if (state.view === 'photo') renderPhoto();
   if (state.view === 'home') document.title = t('title.home');
-  observe(true); fitSections(true); fitGallery(); jump(y);
+  observe(true); fitSections(true); fitGallery(); fitRows(); jump(y);
 });
 
 /* Bouton de lecture posé sur l'affiche d'un extrait */
