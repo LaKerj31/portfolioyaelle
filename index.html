@@ -153,6 +153,8 @@
   .feature.has-media { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .feature__body { display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(2rem, 5vw, 4.5rem); min-height: clamp(21rem, 38vw, 32rem); }
   .feature__title { font-family: var(--display); font-weight: 400; font-size: clamp(3.4rem, 9.5vw, 9rem); line-height: var(--d-lh); margin: calc(0.5rem + var(--d-head)) 0 var(--after-title); padding-bottom: var(--d-foot); }
+  /* Logo posé à droite d'un titre : centré sur la hauteur des capitales, passe à la ligne s'il n'a pas la place */
+  .brandmark { display: inline-block; height: 0.5em; width: auto; max-width: none; vertical-align: 0.18em; }
   .feature__role { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
   .feature__text { max-width: 36em; margin-top: 0.8rem; font-size: 0.95rem; color: var(--on-dark-mute); }
   .feature__cta { display: inline-flex; align-items: center; gap: 0.8rem; margin-top: 2rem; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
@@ -280,10 +282,17 @@
   /* Extraits vidéo */
   .clips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.2rem, 4vw, 3.6rem) clamp(1.2rem, 3vw, 3rem); }
   .clip__media { position: relative; aspect-ratio: 16/9; background: #000; overflow: hidden; }
-  .clip__media video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .clip__media video { width: 100%; height: 100%; object-fit: contain; background: #000; filter: grayscale(1); transition: filter .6s; }
+  .clip:hover .clip__media video, .clip.is-started .clip__media video { filter: none; }
+  .clip__play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; width: 100%; color: #fff; background: linear-gradient(rgba(17,18,18,0.05), rgba(17,18,18,0.35)); transition: background .3s; }
+  .clip__play svg { width: clamp(56px, 6vw, 76px); height: clamp(56px, 6vw, 76px); padding: 18px 16px 18px 20px; border: 1px solid rgba(255,255,255,0.85); border-radius: 50%; transition: background .3s, color .3s, transform .4s var(--ease); }
+  .clip__play:hover svg { background: #fff; color: var(--ink); transform: scale(1.06); }
+  .clip.is-started .clip__play { display: none; }
   .clip__meta { margin-top: 1rem; font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
   .clip__title { font-family: var(--display); font-weight: 500; font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: var(--d-lh); padding-bottom: var(--d-foot); color: var(--ink); margin-top: calc(0.3rem + var(--d-head)); }
-  .clip__role { margin-top: var(--after-title-s); font-size: 0.9rem; color: var(--text); }
+  .clip__sub { margin-top: var(--after-title-s); font-size: 0.95rem; font-weight: 400; color: var(--ink); }
+  .clip__role { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--text); }
+  .clip__role .label { display: block; margin-bottom: 0.15rem; }
 
   /* Bas de page des pages intérieures */
   .pnav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.5rem; background: var(--charcoal); color: var(--on-dark); padding: clamp(2rem, 4vw, 3.2rem) var(--pad); }
@@ -454,8 +463,8 @@
     </header>
     <a class="feature reveal" id="feature" href="#/experiences/canal-plus">
       <div class="feature__body">
-        <p class="eyebrow eyebrow--light" data-i18n="feature.eyebrow">Canal+ · Septembre – Décembre 2026</p>
-        <h3 class="feature__title">Super Plan</h3>
+        <p class="eyebrow eyebrow--light" data-i18n="feature.eyebrow">Septembre – Décembre 2026</p>
+        <h3 class="feature__title">Super Plan&ensp;<img class="brandmark" src="LOGOS/CANAL_PLUS.svg?v=585bb306" alt="Canal+" width="313" height="78"></h3>
         <p class="feature__role" data-i18n="feature.role">Journaliste reporter d'images</p>
         <p class="feature__text" data-i18n="feature.text">Quatre mois au sein de l'émission cinéma présentée par Antoine de Caunes : cadrage d'interviews, tournages multicaméras, lumière, prise de son et postproduction.</p>
         <span class="feature__cta" data-i18n="feature.cta">Découvrir l'expérience</span>
@@ -625,7 +634,7 @@
 /* ══ FICHIERS DU SITE ══
    Liste générée par OUTILS/PREPARER_SITE.py : ne pas modifier à la main.
    Chaque photo ou vidéo déposée dans PHOTOS/ ou VIDEOS/ y apparaît avec sa version et ses dimensions. */
-const MEDIA = {"CV_GUEGUEN_YAELLE.pdf":{"v":"b7d2d292"},"LOGOS/ANGENIEUX.png":{"v":"115eaef5","w":330,"h":80},"LOGOS/APUTURE.png":{"v":"a410798b","w":330,"h":83},"LOGOS/ARRI.png":{"v":"ad7e8d72","w":306,"h":90},"LOGOS/CANON.png":{"v":"9d174983","w":330,"h":69},"LOGOS/DAVINCI_RESOLVE.png":{"v":"2f8fd211","w":120,"h":120},"LOGOS/FINAL_CUT_PRO.png":{"v":"7f54a3bf","w":113,"h":120},"LOGOS/ILLUSTRATOR.png":{"v":"e73c9d0e","w":120,"h":117},"LOGOS/LIGHTROOM.png":{"v":"40c2f78b","w":120,"h":117},"LOGOS/NANLITE.png":{"v":"e7c7a187","w":330,"h":43},"LOGOS/NANLUX.png":{"v":"55c24474","w":320,"h":41},"LOGOS/PHOTOSHOP.png":{"v":"558074b8","w":120,"h":117},"LOGOS/PREMIERE_PRO.png":{"v":"f5214b59","w":120,"h":117},"LOGOS/SAMYANG.png":{"v":"48fd1eb9","w":255,"h":90},"LOGOS/SONY.png":{"v":"a70f7fb7","w":330,"h":58},"LOGOS/ZEISS.png":{"v":"9c36e695","w":90,"h":90},"PHOTOS/PORTRAIT.jpg":{"v":"dc2ddf1e","w":800,"h":1200},"PHOTOS/PROJETS/8_FEMMES_1.jpg":{"v":"830f59b6","w":900,"h":486},"PHOTOS/PROJETS/8_FEMMES_2.jpg":{"v":"3190d519","w":900,"h":488},"PHOTOS/PROJETS/8_FEMMES_3.jpg":{"v":"35c5ae56","w":900,"h":487},"PHOTOS/PROJETS/HERONS_1.jpg":{"v":"1bbe4634","w":900,"h":471},"PHOTOS/PROJETS/HERONS_2.jpg":{"v":"512ca774","w":900,"h":476},"PHOTOS/PROJETS/HERONS_3.jpg":{"v":"f5ccdadf","w":900,"h":457},"PHOTOS/PROJETS/LU_1.jpg":{"v":"79f1ffc2","w":900,"h":385},"PHOTOS/PROJETS/LU_2.jpg":{"v":"635f75f8","w":900,"h":384},"PHOTOS/PROJETS/LU_3.jpg":{"v":"a4383f4b","w":900,"h":383},"PHOTOS/PROJETS/MAGGIE_1.jpg":{"v":"a145d785","w":900,"h":426},"PHOTOS/PROJETS/MAGGIE_2.jpg":{"v":"3b1f8e2c","w":900,"h":425},"PHOTOS/PROJETS/MAGGIE_3.jpg":{"v":"3ed3df1c","w":900,"h":428},"PHOTOS/PROJETS/MARIN_1.jpg":{"v":"8d6d2b25","w":900,"h":507},"PHOTOS/PROJETS/MARIN_2.jpg":{"v":"e438afaf","w":900,"h":507},"PHOTOS/PROJETS/MARIN_3.jpg":{"v":"6bebb48f","w":900,"h":507},"PHOTOS/PROJETS/POUR_UNE_VIE_1.jpg":{"v":"6df5c2ff","w":900,"h":509},"PHOTOS/PROJETS/POUR_UNE_VIE_2.jpg":{"v":"22705c7b","w":900,"h":504},"PHOTOS/PROJETS/POUR_UNE_VIE_3.jpg":{"v":"18e4709f","w":900,"h":506},"PHOTOS/PROJETS/RESCAPES_1.jpg":{"v":"6f730b80","w":860,"h":600},"PHOTOS/PROJETS/RESCAPES_2.jpg":{"v":"52dfec07","w":856,"h":600},"PHOTOS/PROJETS/SAINT_JEAN_1.jpg":{"v":"a5a8c94c","w":900,"h":542},"PHOTOS/PROJETS/SAINT_JEAN_2.jpg":{"v":"e50a3176","w":900,"h":542},"PHOTOS/PROJETS/SAINT_JEAN_3.jpg":{"v":"c1fa36df","w":900,"h":547},"PHOTOS/PROJETS/SAINT_JEAN_4.jpg":{"v":"612944d6","w":900,"h":545}};
+const MEDIA = {"CV_GUEGUEN_YAELLE.pdf":{"v":"b7d2d292"},"LOGOS/ANGENIEUX.png":{"v":"115eaef5","w":330,"h":80},"LOGOS/APUTURE.png":{"v":"a410798b","w":330,"h":83},"LOGOS/ARRI.png":{"v":"ad7e8d72","w":306,"h":90},"LOGOS/CANAL_PLUS.svg":{"v":"585bb306"},"LOGOS/CANON.png":{"v":"9d174983","w":330,"h":69},"LOGOS/DAVINCI_RESOLVE.png":{"v":"2f8fd211","w":120,"h":120},"LOGOS/FINAL_CUT_PRO.png":{"v":"7f54a3bf","w":113,"h":120},"LOGOS/ILLUSTRATOR.png":{"v":"e73c9d0e","w":120,"h":117},"LOGOS/LIGHTROOM.png":{"v":"40c2f78b","w":120,"h":117},"LOGOS/NANLITE.png":{"v":"e7c7a187","w":330,"h":43},"LOGOS/NANLUX.png":{"v":"55c24474","w":320,"h":41},"LOGOS/PHOTOSHOP.png":{"v":"558074b8","w":120,"h":117},"LOGOS/PREMIERE_PRO.png":{"v":"f5214b59","w":120,"h":117},"LOGOS/SAMYANG.png":{"v":"48fd1eb9","w":255,"h":90},"LOGOS/SONY.png":{"v":"a70f7fb7","w":330,"h":58},"LOGOS/ZEISS.png":{"v":"9c36e695","w":90,"h":90},"PHOTOS/PORTRAIT.jpg":{"v":"dc2ddf1e","w":800,"h":1200},"PHOTOS/PROJETS/8_FEMMES_1.jpg":{"v":"830f59b6","w":900,"h":486},"PHOTOS/PROJETS/8_FEMMES_2.jpg":{"v":"3190d519","w":900,"h":488},"PHOTOS/PROJETS/8_FEMMES_3.jpg":{"v":"35c5ae56","w":900,"h":487},"PHOTOS/PROJETS/HERONS_1.jpg":{"v":"1bbe4634","w":900,"h":471},"PHOTOS/PROJETS/HERONS_2.jpg":{"v":"512ca774","w":900,"h":476},"PHOTOS/PROJETS/HERONS_3.jpg":{"v":"f5ccdadf","w":900,"h":457},"PHOTOS/PROJETS/LU_1.jpg":{"v":"79f1ffc2","w":900,"h":385},"PHOTOS/PROJETS/LU_2.jpg":{"v":"635f75f8","w":900,"h":384},"PHOTOS/PROJETS/LU_3.jpg":{"v":"a4383f4b","w":900,"h":383},"PHOTOS/PROJETS/MAGGIE_1.jpg":{"v":"a145d785","w":900,"h":426},"PHOTOS/PROJETS/MAGGIE_2.jpg":{"v":"3b1f8e2c","w":900,"h":425},"PHOTOS/PROJETS/MAGGIE_3.jpg":{"v":"3ed3df1c","w":900,"h":428},"PHOTOS/PROJETS/MARIN_1.jpg":{"v":"8d6d2b25","w":900,"h":507},"PHOTOS/PROJETS/MARIN_2.jpg":{"v":"e438afaf","w":900,"h":507},"PHOTOS/PROJETS/MARIN_3.jpg":{"v":"6bebb48f","w":900,"h":507},"PHOTOS/PROJETS/POUR_UNE_VIE_1.jpg":{"v":"6df5c2ff","w":900,"h":509},"PHOTOS/PROJETS/POUR_UNE_VIE_2.jpg":{"v":"22705c7b","w":900,"h":504},"PHOTOS/PROJETS/POUR_UNE_VIE_3.jpg":{"v":"18e4709f","w":900,"h":506},"PHOTOS/PROJETS/RESCAPES_1.jpg":{"v":"6f730b80","w":860,"h":600},"PHOTOS/PROJETS/RESCAPES_2.jpg":{"v":"52dfec07","w":856,"h":600},"PHOTOS/PROJETS/SAINT_JEAN_1.jpg":{"v":"a5a8c94c","w":900,"h":542},"PHOTOS/PROJETS/SAINT_JEAN_2.jpg":{"v":"e50a3176","w":900,"h":542},"PHOTOS/PROJETS/SAINT_JEAN_3.jpg":{"v":"c1fa36df","w":900,"h":547},"PHOTOS/PROJETS/SAINT_JEAN_4.jpg":{"v":"612944d6","w":900,"h":545},"VIDEOS/CANAL_PLUS/PRE_GEN.jpg":{"v":"35f0f630","w":1280,"h":720},"VIDEOS/CANAL_PLUS/PRE_GEN.mp4":{"v":"eb9ad852"},"VIDEOS/CANAL_PLUS/SP_EM01_PLAN_M.jpg":{"v":"9d64d25a","w":1280,"h":720},"VIDEOS/CANAL_PLUS/SP_EM01_PLAN_M.mp4":{"v":"5f204153"},"VIDEOS/CANAL_PLUS/SP_EM02_PA3.jpg":{"v":"d2314f3a","w":1280,"h":720},"VIDEOS/CANAL_PLUS/SP_EM02_PA3.mp4":{"v":"f321fda9"},"VIDEOS/CANAL_PLUS/SP_EM02_RERECO.jpg":{"v":"105a03ba","w":1280,"h":720},"VIDEOS/CANAL_PLUS/SP_EM02_RERECO.mp4":{"v":"e95a2a4c"},"VIDEOS/CANAL_PLUS/SP_EM03_TP7KM.jpg":{"v":"c79f2f0a","w":1280,"h":720},"VIDEOS/CANAL_PLUS/SP_EM03_TP7KM.mp4":{"v":"c321102a"},"VIDEOS/CANAL_PLUS/SP_EM04_MPRQ.jpg":{"v":"4465f7fc","w":1280,"h":720},"VIDEOS/CANAL_PLUS/SP_EM04_MPRQ.mp4":{"v":"e4205826"},"VIDEOS/CANAL_PLUS/SP_EM04_RERECO.jpg":{"v":"e69f7717","w":1280,"h":720},"VIDEOS/CANAL_PLUS/SP_EM04_RERECO.mp4":{"v":"574b7f4a"},"VIDEOS/CANAL_PLUS/SP_EM06_PLAN_M_EL_ALAMI.jpg":{"v":"bb76af2e","w":1280,"h":720},"VIDEOS/CANAL_PLUS/SP_EM06_PLAN_M_EL_ALAMI.mp4":{"v":"3b3b83e7"},"VIDEOS/CANAL_PLUS/SP_EM08_MPRQ.jpg":{"v":"9d8e74f0","w":1280,"h":720},"VIDEOS/CANAL_PLUS/SP_EM08_MPRQ.mp4":{"v":"3d9d5a1a"},"VIDEOS/CANAL_PLUS/SP_EM08_PA3.jpg":{"v":"01c38bf8","w":1280,"h":720},"VIDEOS/CANAL_PLUS/SP_EM08_PA3.mp4":{"v":"98519c36"}};
 
 const asset = function (p) { return MEDIA[p] ? p + '?v=' + MEDIA[p].v : p; };
 const natural = new Intl.Collator('fr', { numeric: true, sensitivity: 'base' });
@@ -650,7 +659,7 @@ const I18N = {
     'hero.bio': "Diplômée de CinéCréatis Nantes en spécialité image, et actuellement stagiaire JRI chez Canal+ pour l'émission “Super Plan”, je recherche une nouvelle expérience dans l'audiovisuel afin de mettre à profit mes compétences.",
     'hero.cta': 'Me contacter', 'hero.stat': 'Films réalisés', 'cv.btn': 'Télécharger le CV',
     'exp.title': 'Expériences professionnelles',
-    'feature.eyebrow': 'Canal+ · Septembre – Décembre 2026',
+    'feature.eyebrow': 'Septembre – Décembre 2026',
     'feature.role': "Journaliste reporter d'images",
     'feature.text': "Quatre mois au sein de l'émission cinéma présentée par Antoine de Caunes : cadrage d'interviews, tournages multicaméras, lumière, prise de son et postproduction.",
     'feature.cta': "Découvrir l'expérience",
@@ -670,8 +679,8 @@ const I18N = {
     'p.photos': 'photos', 'p.video': 'Vidéo du projet',
     'canal.eyebrow': 'Expérience professionnelle', 'canal.sub': "Journaliste reporter d'images · Canal+",
     'canal.link': "Voir l'émission sur Canal+", 'canal.about': "L'expérience", 'canal.photos': 'Photos de tournage',
-    'canal.projects': 'Projets', 'canal.clips': 'extraits', 'canal.contact': 'Me contacter',
-    'canal.episode': 'Émission', 'lb.close': 'Fermer', 'lb.prev': 'Photo précédente', 'lb.next': 'Photo suivante',
+    'canal.projects': 'Sujets tournés', 'canal.clips': 'extraits', 'canal.contact': 'Me contacter',
+    'canal.episode': 'Émission', 'canal.role': 'Poste', 'canal.play': 'Lire la vidéo', 'lb.close': 'Fermer', 'lb.prev': 'Photo précédente', 'lb.next': 'Photo suivante',
     'title.home': 'Yaëlle Gueguen — Portfolio'
   },
   en: {
@@ -681,7 +690,7 @@ const I18N = {
     'hero.bio': "Graduate of CinéCréatis Nantes, specialising in cinematography, and currently a video journalist intern at Canal+ on the show “Super Plan”, I am looking for a new opportunity in the audiovisual industry to put my skills to good use.",
     'hero.cta': 'Get in touch', 'hero.stat': 'Films directed', 'cv.btn': 'Download CV',
     'exp.title': 'Professional experience',
-    'feature.eyebrow': 'Canal+ · September – December 2026',
+    'feature.eyebrow': 'September – December 2026',
     'feature.role': 'Video journalist',
     'feature.text': 'Four months on the cinema show hosted by Antoine de Caunes: framing interviews, multi-camera shoots, lighting, sound recording and post-production.',
     'feature.cta': 'Discover the experience',
@@ -701,8 +710,8 @@ const I18N = {
     'p.photos': 'photos', 'p.video': 'Project video',
     'canal.eyebrow': 'Professional experience', 'canal.sub': 'Video journalist · Canal+',
     'canal.link': 'Watch the show on Canal+', 'canal.about': 'The experience', 'canal.photos': 'On set',
-    'canal.projects': 'Projects', 'canal.clips': 'clips', 'canal.contact': 'Get in touch',
-    'canal.episode': 'Episode', 'lb.close': 'Close', 'lb.prev': 'Previous photo', 'lb.next': 'Next photo',
+    'canal.projects': 'Segments I worked on', 'canal.clips': 'clips', 'canal.contact': 'Get in touch',
+    'canal.episode': 'Episode', 'canal.role': 'Role', 'canal.play': 'Play video', 'lb.close': 'Close', 'lb.prev': 'Previous photo', 'lb.next': 'Next photo',
     'title.home': 'Yaëlle Gueguen — Portfolio'
   }
 };
@@ -832,15 +841,15 @@ const CANAL = {
   /* Un extrait s'affiche dès que son fichier VIDEOS/CANAL_PLUS/<code>.mp4 existe. */
   clips: [
     { code: 'SP_EM01_PLAN_M', ep: 1, title: 'Plan M', role: { fr: 'Cadreuse en déambulation, prise de son au micro HF', en: 'Roaming camera operator, sound recording with wireless mic' } },
-    { code: 'SP_EM02_PA3', ep: 2, title: 'PA3', role: { fr: 'Cadreuse, électricienne, prise de son au micro HF', en: 'Camera operator, lighting technician, sound recording with wireless mic' } },
-    { code: 'SP_EM02_RERECO', ep: 2, title: 'Rereco', role: { fr: 'Assistante cadre et électricienne', en: "Camera operator's assistant and lighting technician" } },
-    { code: 'SP_EM03_TP7KM', ep: 3, title: 'TP7KM', role: { fr: 'Cadreuse en déambulation, prise de son au micro HF', en: 'Roaming camera operator, sound recording with wireless mic' } },
-    { code: 'SP_EM04_MPRQ', ep: 4, title: 'MPRQ', role: { fr: 'Assistante cadre et électricienne', en: "Camera operator's assistant and lighting technician" } },
-    { code: 'SP_EM04_RERECO', ep: 4, title: 'Rereco', role: { fr: 'Assistante caméra et électricienne', en: 'Camera assistant and lighting technician' } },
-    { code: 'SP_EM06_PLAN_M_EL_ALAMI', ep: 6, title: 'Plan M', role: { fr: 'Assistante cadre', en: "Camera operator's assistant" } },
-    { code: 'SP_EM08_MPRQ', ep: 8, title: 'MPRQ', role: { fr: 'Assistante cadre et électricienne', en: "Camera operator's assistant and lighting technician" } },
-    { code: 'SP_EM08_PA3', ep: 8, title: 'PA3', role: { fr: 'Cadreuse, prise de son et électricienne', en: 'Camera operator, sound recording and lighting technician' } },
-    { code: 'PRE_GEN', ep: null, title: { fr: 'Pré-générique', en: 'Cold open' }, role: { fr: 'Cadreuse', en: 'Camera operator' } }
+    { code: 'SP_EM02_PA3', ep: 2, title: 'Plan à trois', role: { fr: 'Cadreuse, électricienne, prise de son au micro HF', en: 'Camera operator, lighting technician, sound recording with wireless mic' } },
+    { code: 'SP_EM02_RERECO', ep: 2, title: 'Re.Reco', sub: { fr: '« The Social Reckoning »', en: '“The Social Reckoning”' }, role: { fr: 'Assistante cadre et électricienne', en: "Camera operator's assistant and lighting technician" } },
+    { code: 'SP_EM03_TP7KM', ep: 3, title: { fr: '7 km des cinémas', en: '7 km des cinémas' }, role: { fr: 'Cadreuse en déambulation, prise de son au micro HF', en: 'Roaming camera operator, sound recording with wireless mic' } },
+    { code: 'SP_EM04_MPRQ', ep: 4, title: 'Mais pourquoi', sub: { fr: '… aime-t-on les teen movies ?', en: '… do we love teen movies?' }, role: { fr: 'Assistante cadre et électricienne', en: "Camera operator's assistant and lighting technician" } },
+    { code: 'SP_EM04_RERECO', ep: 4, title: 'Re.Reco', sub: { fr: "« Shaun le mouton : La bêêête d'Halloween »", en: "“Shaun le mouton : La bêêête d'Halloween”" }, role: { fr: 'Assistante caméra et électricienne', en: 'Camera assistant and lighting technician' } },
+    { code: 'SP_EM06_PLAN_M_EL_ALAMI', ep: 6, title: 'Plan M', sub: { fr: 'El Alami', en: 'El Alami' }, role: { fr: 'Assistante cadre', en: "Camera operator's assistant" } },
+    { code: 'SP_EM08_MPRQ', ep: 8, title: 'Mais pourquoi', sub: { fr: '… le cinéma adore les années 80 ?', en: '… does cinema love the 80s?' }, role: { fr: 'Assistante cadre et électricienne', en: "Camera operator's assistant and lighting technician" } },
+    { code: 'SP_EM08_PA3', ep: 8, title: 'Plan à trois', role: { fr: 'Cadreuse, prise de son et électricienne', en: 'Camera operator, sound recording and lighting technician' } },
+    { code: 'PRE_GEN', ep: null, title: { fr: 'Pré-générique', en: 'Cold open' }, sub: { fr: 'Avec Antoine de Caunes', en: 'With Antoine de Caunes' }, role: { fr: 'Cadreuse', en: 'Camera operator' } }
   ]
 };
 const canalPhotos = function () { return folder('PHOTOS/CANAL_PLUS'); };
@@ -949,23 +958,27 @@ function renderCanal() {
     '<section class="phead"><div class="wrap">' +
       '<a class="back" href="#/s/experiences">' + ARROW_BACK + esc(t('back.exp')) + '</a>' +
       '<p class="eyebrow eyebrow--light">' + esc(t('canal.eyebrow')) + ' · ' + esc(L(CANAL.details[3][1])) + '</p>' +
-      '<h1 class="phead__title">Super Plan</h1>' +
+      '<h1 class="phead__title">Super Plan&ensp;<img class="brandmark" src="' + asset('LOGOS/CANAL_PLUS.svg') + '" alt="Canal+" width="313" height="78"></h1>' +
       '<p class="phead__sub">' + esc(t('canal.sub')) + '</p>' +
       '<div class="phead__actions"><a class="btn btn--light" href="' + CANAL.url + '" target="_blank" rel="noopener">' + esc(t('canal.link')) + EXTERNAL + '</a></div>' +
     '</div></section>' +
     '<div class="page-body"><div class="wrap">' +
       '<section class="pbody"><div class="pbody__text"><span class="label">' + esc(t('canal.about')) + '</span>' +
         L(CANAL.text).map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>' + detailsHTML(CANAL.details) + '</section>' +
-      (photos.length ? '<section class="gsec"><div class="gsec__head"><h2 class="gsec__title">' + esc(t('canal.photos')) + '</h2><span class="gsec__count">' + photos.length + ' ' + esc(t('p.photos')) + '</span></div>' +
-        galleryHTML(photos, t('canal.photos') + ' — Super Plan', 'masonry') + '</section>' : '') +
       (clips.length ? '<section class="gsec"><div class="gsec__head"><h2 class="gsec__title">' + esc(t('canal.projects')) + '</h2><span class="gsec__count">' + clips.length + ' ' + esc(t('canal.clips')) + '</span></div>' +
         '<div class="clips">' + clips.map(function (c) {
           const v = 'VIDEOS/CANAL_PLUS/' + c.code + '.mp4', poster = 'VIDEOS/CANAL_PLUS/' + c.code + '.jpg';
-          return '<figure class="clip"><div class="clip__media"><video controls playsinline preload="none"' + (MEDIA[poster] ? ' poster="' + asset(poster) + '"' : '') + '>' +
-            '<source src="' + asset(v) + '" type="video/mp4"></video></div>' +
+          const name = L(c.title) + (c.sub ? ' — ' + L(c.sub) : '');
+          return '<figure class="clip"><div class="clip__media"><video playsinline preload="none"' + (MEDIA[poster] ? ' poster="' + asset(poster) + '"' : '') + ' aria-label="' + esc(name) + '">' +
+            '<source src="' + asset(v) + '" type="video/mp4"></video>' +
+            '<button class="clip__play" type="button" aria-label="' + esc(t('canal.play')) + ' — ' + esc(name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button></div>' +
             '<figcaption><p class="clip__meta">' + (c.ep ? esc(t('canal.episode')) + ' ' + c.ep : 'Super Plan') + '</p>' +
-            '<h3 class="clip__title">' + esc(L(c.title)) + '</h3><p class="clip__role">' + esc(L(c.role)) + '</p></figcaption></figure>';
+            '<h3 class="clip__title">' + esc(L(c.title)) + '</h3>' +
+            (c.sub ? '<p class="clip__sub">' + esc(L(c.sub)) + '</p>' : '') +
+            '<p class="clip__role"><span class="label">' + esc(t('canal.role')) + '</span>' + esc(L(c.role)) + '</p></figcaption></figure>';
         }).join('') + '</div></section>' : '') +
+      (photos.length ? '<section class="gsec"><div class="gsec__head"><h2 class="gsec__title">' + esc(t('canal.photos')) + '</h2><span class="gsec__count">' + photos.length + ' ' + esc(t('p.photos')) + '</span></div>' +
+        galleryHTML(photos, t('canal.photos') + ' — Super Plan', 'masonry') + '</section>' : '') +
     '</div></div>' +
     '<nav class="pnav" aria-label="Navigation">' +
       '<a class="pnav__side" href="#/s/experiences"><span class="pnav__dir">← ' + esc(t('back.home')) + '</span><span class="pnav__title">' + esc(t('exp.title')) + '</span></a>' +
@@ -1074,6 +1087,15 @@ $('#lang-btn').addEventListener('click', function () {
   if (state.view === 'photo') renderPhoto();
   if (state.view === 'home') document.title = t('title.home');
   observe(true); jump(y);
+});
+
+/* Bouton de lecture posé sur l'affiche d'un extrait */
+document.addEventListener('click', function (e) {
+  const b = e.target.closest ? e.target.closest('.clip__play') : null;
+  if (!b) return;
+  const v = b.parentNode.querySelector('video');
+  b.closest('.clip').classList.add('is-started');
+  v.controls = true; v.play(); v.focus();
 });
 
 /* Une seule vidéo à la fois */
