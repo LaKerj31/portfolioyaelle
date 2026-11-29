@@ -145,8 +145,11 @@
   .sec--mist { background: var(--mist); }
   /* Cadrage : au clic sur un onglet, le titre d'une rubrique et son premier écran sont centrés sous la barre
      (même marge en haut et en bas). Quand l'écran est trop bas pour les montrer en entier, le script règle
-     --k (0 = taille normale, 1 = au plus serré) sur la rubrique, et les formats --card-ar, --strip-ar, --feat-ar. */
+     --k (0 = taille normale, 1 = au plus serré) sur la rubrique, et les formats --card-ar et --feat-ar.
+     Photographie : les photos gardent toujours leur format. On resserre d'abord les espaces (--tight, 0 à 1),
+     puis, s'il le faut, on réduit la taille des photos (--photo, 1 à 0,7), réparties sur toute la largeur. */
   .sec-head { display: flex; align-items: baseline; gap: clamp(1rem, 2.5vw, 2rem); border-top: 1px solid var(--ink); padding-top: 1rem; margin-bottom: clamp(2rem, min(4.6vw, 5vh), 3.6rem); }
+  #photographie .sec-head { margin-bottom: calc(clamp(2rem, min(4.6vw, 5vh), 3.6rem) - (clamp(2rem, min(4.6vw, 5vh), 3.6rem) - 1.1rem) * var(--tight, 0)); }
   .sec-head__num { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.2em; color: var(--mute); }
   .sec-head__num::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); }
   .sec-head__title { font-family: var(--display); font-weight: 400; font-size: clamp(2.4rem, min(5.6vw, 8.5vh), 5rem); line-height: var(--d-lh); padding-bottom: var(--d-foot); margin-top: var(--d-head); color: var(--ink); }
@@ -187,10 +190,10 @@
   .card__text { max-width: 36em; margin-top: var(--after-title-s); font-size: 0.9rem; color: var(--mute); }
 
   /* Photographie (aperçu sur l'accueil) */
-  .teaser { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; margin-bottom: calc(clamp(2rem, 4vw, 3rem) * (1 - 0.3 * var(--k, 0))); }
-  .teaser p { max-width: 40em; }
-  .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.5rem, 1.2vw, 1rem); }
-  .strip a { display: block; aspect-ratio: var(--strip-ar, 4/5); overflow: hidden; background: var(--mist); }
+  .teaser { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; margin-bottom: calc(clamp(2rem, 4vw, 3rem) - (clamp(2rem, 4vw, 3rem) - 1.1rem) * var(--tight, 0)); }
+  .teaser p { max-width: 54em; }
+  .strip { --strip-gap: clamp(0.5rem, 1.2vw, 1rem); display: grid; grid-template-columns: repeat(4, calc((100% - 3 * var(--strip-gap)) / 4 * var(--photo, 1))); justify-content: space-between; gap: var(--strip-gap); }
+  .strip a { display: block; aspect-ratio: 4/5; overflow: hidden; background: var(--mist); }
   .strip img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter .6s, transform 1s var(--ease); }
   .strip a:hover img, .strip a.is-center img { filter: grayscale(0); }
   .strip a:hover img { transform: scale(1.04); }
@@ -1063,25 +1066,34 @@ function fitSections(tall) {
     let cur = 0;
     const setK = function (k) {
       cur = k;
-      if (!k) { ['--k', '--card-ar', '--strip-ar', '--feat-ar'].forEach(function (v) { sec.style.removeProperty(v); }); return; }
+      if (!k) { ['--k', '--card-ar', '--feat-ar', '--tight', '--photo'].forEach(function (v) { sec.style.removeProperty(v); }); return; }
+      if (id === 'photographie') {                                  /* de 0 à 0,5 : les espaces ; de 0,5 à 1 : la taille des photos */
+        sec.style.setProperty('--tight', Math.min(1, 2 * k).toFixed(3));
+        sec.style.setProperty('--photo', (1 - 0.3 * Math.max(0, 2 * k - 1)).toFixed(3));
+        return;
+      }
       sec.style.setProperty('--k', k.toFixed(3));
       sec.style.setProperty('--card-ar', '16 / ' + (9 - 2.7 * k).toFixed(3));
-      sec.style.setProperty('--strip-ar', '4 / ' + (5 - 2 * k).toFixed(3));
       sec.style.setProperty('--feat-ar', '16 / ' + (10 - 3 * k).toFixed(3));
     };
     /* Hauteur du premier écran (une rangée de cartes pour les projets) */
     const block = function () { return (grid ? cardRows(grid)[0].bottom : pageTop(body) + body.offsetHeight) - pageTop(head); };
+    const fits = function (k, margin) { setK(k); return block() <= room - 2 * margin; };
+    /* Le plus petit resserrement, entre lo et hi, qui laisse cette marge en haut et en bas */
+    const least = function (lo, hi, margin) {
+      for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (fits(mid, margin)) hi = mid; else lo = mid; }
+      setK(hi);
+    };
     if (grid) grid.style.rowGap = '';
-    setK(0);
-    if (block() > room - 2 * m) {
-      setK(1);
-      if (block() > room - 12) setK(0);                             /* ne tient pas, même au plus serré */
-      else if (block() <= room - 2 * m) {                           /* le plus petit resserrement qui suffit */
-        let lo = 0, hi = 1;
-        for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; setK(mid); if (block() <= room - 2 * m) hi = mid; else lo = mid; }
-        setK(hi);
-      }
+    if (fits(0, m)) { /* tient à la taille normale */ }
+    else if (id === 'photographie') {
+      if (fits(0.5, m)) least(0, 0.5, m);                           /* les espaces suffisent */
+      else if (fits(0.5, 12)) { /* espaces au plus serré, marges un peu plus petites, photos à leur taille */ }
+      else if (fits(1, 12)) least(0.5, 1, 12);                      /* photos un peu plus petites, même format */
+      else setK(0);                                                 /* ne tient pas (téléphone) */
     }
+    else if (!fits(1, 6)) setK(0);                                  /* ne tient pas, même au plus serré */
+    else if (fits(1, m)) least(0, 1, m);
     framed[id] = 1;
     if (grid) {
       const top = pageTop(head), gap = parseFloat(getComputedStyle(grid).rowGap) || 0, limit = room - 2 * m;
