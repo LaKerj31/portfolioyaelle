@@ -143,8 +143,9 @@
   .home { counter-reset: sec; }
   .sec { padding: clamp(4rem, 9vw, 8rem) var(--pad); scroll-margin-top: var(--nav-h); }
   .sec--mist { background: var(--mist); }
-  /* Cadrage : au clic sur un onglet, le titre d'une rubrique et son premier écran sont centrés sous la barre
-     (même marge en haut et en bas). Quand l'écran est trop bas pour les montrer en entier, le script règle
+  /* Cadrage : au clic sur un onglet, le titre de la rubrique se place toujours au même niveau sous la barre et son
+     premier écran tient dessous, avec la même marge en bas. S'il reste de la place, le script la partage entre le
+     dessus et le dessous du contenu (marge sous le titre). Quand l'écran est trop bas pour tout montrer, il règle
      --k (0 = taille normale, 1 = au plus serré) sur la rubrique, et les formats --card-ar et --feat-ar.
      Photographie : les photos gardent toujours leur format. On resserre d'abord les espaces (--tight, 0 à 1),
      puis, s'il le faut, on réduit la taille des photos (--photo, 1 à 0,7), réparties sur toute la largeur. */
@@ -199,8 +200,8 @@
   .strip a:hover img { transform: scale(1.04); }
 
   /* Compétences */
-  .skills { display: grid; grid-template-columns: 1.05fr 1.2fr 0.95fr; gap: calc(clamp(2.5rem, 5vw, 4.5rem) * (1 - 0.5 * var(--k, 0))) clamp(2rem, 4vw, 4rem); align-items: start; }
-  .skills__col > .label { display: block; padding-bottom: 0.9rem; margin-bottom: calc(1.4rem * (1 - 0.4 * var(--k, 0))); border-bottom: 1px solid var(--line); }
+  .skills { display: grid; grid-template-columns: 1.05fr 1.2fr 0.95fr; gap: calc(clamp(2.5rem, 5vw, 4.5rem) * (1 - 0.62 * var(--k, 0))) clamp(2rem, 4vw, 4rem); align-items: start; }
+  .skills__col > .label { display: block; padding-bottom: calc(0.9rem * (1 - 0.3 * var(--k, 0))); margin-bottom: calc(1.4rem * (1 - 0.5 * var(--k, 0))); border-bottom: 1px solid var(--line); }
   .edu { display: flex; flex-direction: column; gap: 1.2rem; }
   .edu li { display: flex; gap: 1.2rem; }
   .edu__year { min-width: 76px; padding-top: 0.2rem; font-size: 0.68rem; letter-spacing: 0.1em; color: var(--mute); }
@@ -290,6 +291,29 @@
   .masonry img { width: 100%; height: auto; transition: transform 1s var(--ease); }
   .masonry button:hover img { transform: scale(1.03); }
 
+  /* Galerie Photographie : bandeau bas (titre de la taille des titres de rubrique, texte à droite), puis les photos
+     en rangées pleine largeur, chacune à son format d'origine (--ar) : dans une rangée, les largeurs suivent les
+     formats, donc toutes les photos ont la même hauteur. Le script choisit le découpage en rangées pour que l'écran
+     d'arrivée montre des rangées entières, la suivante juste sous l'écran ; pour tomber juste, le bandeau prend un
+     peu de hauteur (--air) ou la page se resserre un peu (--col). */
+  #view-photo { --jg: clamp(0.5rem, 1.1vw, 1rem); }
+  #view-photo .wrap { max-width: var(--col, 1440px); }
+  .phead--slim { padding-top: calc(var(--nav-h) + clamp(0.9rem, 2.4vh, 1.5rem) + var(--air, 0px) / 2); padding-bottom: calc(clamp(0.9rem, 2.4vh, 1.5rem) + var(--air, 0px) / 2); }
+  .phead__top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+  .phead__top .back { margin-bottom: 0; }
+  .phead__top .label { color: var(--on-dark-mute); white-space: nowrap; }
+  .phead--slim { --pt: clamp(2.4rem, min(5.6vw, 8.5vh), 5rem); }   /* taille du titre : celle des titres de rubrique */
+  .phead__row { display: grid; grid-template-columns: auto minmax(0, 46rem); justify-content: space-between; align-items: end; gap: 0.6rem clamp(2rem, 6vw, 6rem); }
+  .phead--slim .phead__title { font-size: var(--pt); margin: var(--d-head) 0 0; }
+  /* La dernière ligne du texte se pose sur la ligne de base du titre */
+  .phead__lede { font-size: 0.88rem; line-height: 1.65; color: var(--on-dark-mute); padding-bottom: calc(var(--pt) * 0.251 - 0.476em); }
+  .gsec--rows { padding-top: var(--jg); }
+  .jrows { display: flex; flex-direction: column; gap: var(--jg); }
+  .jrow { display: flex; align-items: flex-start; gap: var(--jg); }
+  .jrow button { display: block; flex: var(--ar) 1 0%; min-width: 0; aspect-ratio: var(--ar); overflow: hidden; background: var(--mist); cursor: zoom-in; }
+  .jrow img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+  .jrow button:hover img { transform: scale(1.03); }
+
   /* Extraits vidéo */
   .clips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.2rem, 4vw, 3.6rem) clamp(1.2rem, 3vw, 3rem); }
   .clip__media { position: relative; aspect-ratio: 16/9; background: #000; overflow: hidden; }
@@ -372,6 +396,8 @@
     .pbody, .contact__grid { grid-template-columns: 1fr; }
     .teaser { grid-template-columns: 1fr; align-items: start; }
     .masonry { column-count: 2; }
+    .phead__row { grid-template-columns: minmax(0, 1fr); }
+    .phead__lede { padding-bottom: 0; }
   }
   @media (max-width: 700px) {
     :root { --nav-h: 60px; }
@@ -897,6 +923,15 @@ const galleryHTML = function (list, alt, cls) {
       '<img src="' + asset(s) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async"' + dims(s) + '></button>';
   }).join('') + '</div>';
 };
+/* Photos en rangées (galerie Photographie) : une seule rangée au départ, fitGallery() fait le découpage. */
+const rowsHTML = function (list, alt) {
+  const gid = galleries.push(list) - 1;
+  return '<div class="jrows"><div class="jrow">' + list.map(function (p, i) {
+    const s = mini(p), d = MEDIA[s] || {}, ar = (d.w && d.h ? d.w / d.h : 1.5).toFixed(4);
+    return '<button type="button" style="--ar:' + ar + '" data-ar="' + ar + '" data-g="' + gid + '" data-i="' + i + '" aria-label="' + esc(alt) + ' — ' + (i + 1) + '">' +
+      '<img src="' + asset(s) + '" alt="' + esc(alt) + '" loading="lazy" decoding="async"' + dims(s) + '></button>';
+  }).join('') + '</div></div>';
+};
 const detailsHTML = function (rows) {
   return '<dl class="details">' + rows.map(function (r) { return '<div><dt>' + esc(L(r[0])) + '</dt><dd>' + esc(L(r[1])) + '</dd></div>'; }).join('') + '</dl>';
 };
@@ -1010,14 +1045,14 @@ function renderPhoto() {
   galleries = [];
   const photos = persoPhotos();
   $('#view-photo').innerHTML =
-    '<section class="phead"><div class="wrap">' +
-      '<a class="back" href="#/s/photographie">' + ARROW_BACK + esc(t('back.home')) + '</a>' +
-      '<p class="eyebrow eyebrow--light">' + esc(t('photo.eyebrow')) + '</p>' +
-      '<h1 class="phead__title">' + esc(t('photo.title')) + '</h1>' +
+    '<section class="phead phead--slim"><div class="wrap">' +
+      '<div class="phead__top"><a class="back" href="#/s/photographie">' + ARROW_BACK + esc(t('back.home')) + '</a>' +
+        '<span class="label">' + esc(t('photo.eyebrow')) + ' · ' + photos.length + ' photos</span></div>' +
+      '<div class="phead__row"><h1 class="phead__title">' + esc(t('photo.title')) + '</h1>' +
+        '<p class="phead__lede">' + esc(t('photo.intro')) + '</p></div>' +
     '</div></section>' +
     '<div class="page-body"><div class="wrap">' +
-      '<section class="pbody" style="grid-template-columns:minmax(0,1fr)"><div class="pbody__text"><p>' + esc(t('photo.intro')) + '</p></div></section>' +
-      '<section class="gsec">' + galleryHTML(photos, t('photo.title'), 'masonry') + '</section>' +
+      '<section class="gsec gsec--rows">' + rowsHTML(photos, t('photo.title')) + '</section>' +
     '</div></div>' +
     '<nav class="pnav" aria-label="Navigation">' +
       '<a class="pnav__side" href="#/s/projets"><span class="pnav__dir">← ' + esc(t('nav.projets')) + '</span><span class="pnav__title">' + esc(PROJECTS[0].title) + ', ' + esc(PROJECTS[1].title) + '…</span></a>' +
@@ -1032,8 +1067,11 @@ const VIEWS = { home: $('#view-home'), project: $('#view-project'), canal: $('#v
 function jump(y) { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
 
 /* ══ CADRAGE DES RUBRIQUES ══
-   Au clic sur un onglet, on montre le « premier écran » de la rubrique, du filet au-dessus de son titre jusqu'au
-   bas de l'élément ci-dessous, centré sous la barre du haut : même marge en haut et en bas.
+   Au clic sur un onglet, le titre de la rubrique (le filet au-dessus) se place toujours au même niveau sous la
+   barre du haut, et son « premier écran », jusqu'au bas de l'élément ci-dessous, tient dessous avec la même marge
+   en bas.
+   - S'il reste de la place (Compétences, Contact, grands écrans), elle est partagée à parts égales entre le dessus
+     et le dessous du contenu : il se trouve centré entre le titre et le bas de l'écran.
    - Projets : la première rangée de cartes en entier (deux si l'écran est haut), sans le début de la suivante ;
      l'écart entre les rangées s'agrandit s'il le faut pour la laisser sous l'écran.
    - Écran trop bas : la rubrique se resserre (--k) jusqu'à tenir ; si même au plus serré elle ne tient pas,
@@ -1085,22 +1123,27 @@ function fitSections(tall) {
       setK(hi);
     };
     if (grid) grid.style.rowGap = '';
+    head.style.marginBottom = ''; sec.style.paddingBottom = '';
     if (fits(0, m)) { /* tient à la taille normale */ }
     else if (id === 'photographie') {
       if (fits(0.5, m)) least(0, 0.5, m);                           /* les espaces suffisent */
-      else if (fits(0.5, 12)) { /* espaces au plus serré, marges un peu plus petites, photos à leur taille */ }
-      else if (fits(1, 12)) least(0.5, 1, 12);                      /* photos un peu plus petites, même format */
-      else setK(0);                                                 /* ne tient pas (téléphone) */
+      else if (fits(1, m)) least(0.5, 1, m);                        /* photos un peu plus petites, même format */
+      else if (!fits(1, 12)) setK(0);                               /* ne tient pas (téléphone) */
     }
     else if (!fits(1, 6)) setK(0);                                  /* ne tient pas, même au plus serré */
     else if (fits(1, m)) least(0, 1, m);
     framed[id] = 1;
+    const top = pageTop(head), hm = parseFloat(getComputedStyle(head).marginBottom) || 0;
+    let end = pageTop(body) + body.offsetHeight;                    /* bas du premier écran */
     if (grid) {
-      const top = pageTop(head), gap = parseFloat(getComputedStyle(grid).rowGap) || 0, limit = room - 2 * m;
+      const gap = parseFloat(getComputedStyle(grid).rowGap) || 0, limit = room - 2 * m;
       let rows = cardRows(grid), n = 1;
       while (n < rows.length && rows[n].bottom - top <= limit) n++;
-      /* Écart entre les rangées qui laisse la rangée suivante sous l'écran */
-      const need = function () { return (room - (rows[n - 1].bottom - top - (n - 1) * gap) + 16) / (n + 1); };
+      /* Écart entre les rangées qui laisse la rangée suivante sous l'écran (les cartes centrées sous le titre s'il reste de la place) */
+      const need = function () {
+        const left = room - m - (rows[n - 1].bottom - top - (n - 1) * gap), g = (hm + left + 16) / (n + 1);
+        return left - (n - 1) * g > hm ? g : (left + 8) / n;
+      };
       /* Il manque peu pour montrer une rangée de plus : on resserre légèrement les vignettes plutôt que d'écarter beaucoup les rangées. */
       if (n < rows.length && !cur && need() > 1.5 * gap) {
         const fits = function (k) { setK(k); return cardRows(grid)[n].bottom - top <= limit; };
@@ -1113,19 +1156,29 @@ function fitSections(tall) {
       }
       framed[id] = n;
       if (n < rows.length && need() > gap) grid.style.rowGap = Math.ceil(need()) + 'px';
+      end = cardRows(grid)[n - 1].bottom;
+    }
+    /* Le titre en place, il reste plus de place sous le contenu qu'au-dessus : on la partage. La rubrique s'allonge
+       s'il le faut, pour que ce qui suit reste sous l'écran. */
+    const under = room - m - (end - top);
+    const above = Math.min((hm + under) / 2, hm + under - m);       /* à parts égales, sans passer sous la marge du bas */
+    if (above > hm + 0.5) {
+      head.style.marginBottom = above.toFixed(1) + 'px';
+      if (hm + under - above > parseFloat(getComputedStyle(sec).paddingBottom)) sec.style.paddingBottom = (hm + under - above).toFixed(1) + 'px';
     }
   });
   if (window.scrollY !== y0) jump(y0);
 }
-/* Position de défilement qui centre le premier écran d'une rubrique sous la barre du haut. */
+/* Position de défilement qui place le titre d'une rubrique à son niveau sous la barre du haut (le même pour toutes).
+   Si le premier écran ne tient qu'avec une marge plus petite en bas, le titre remonte juste ce qu'il faut. */
 function sectionY(sec) {
   const navH = nav.offsetHeight, body = FRAMES[sec.id] && $(FRAMES[sec.id], sec);
   if (!body) return Math.max(0, pageTop(sec) - navH + 1);
-  const head = $('.sec-head', sec), top = pageTop(head), room = window.innerHeight - navH;
+  const head = $('.sec-head', sec), top = pageTop(head), room = window.innerHeight - navH, m = frameMargin(room);
   let bottom = pageTop(body) + body.offsetHeight;
   if (sec.id === 'projets') { const rows = cardRows(body); bottom = rows[Math.min(framed.projets || 1, rows.length) - 1].bottom; }
-  const free = (room - (bottom - top)) / 2;
-  return Math.max(0, Math.round(top - navH - (free >= 6 ? free : frameMargin(room))));
+  const space = room - (bottom - top);
+  return Math.max(0, Math.round(top - navH - (space >= 12 ? Math.min(m, space - 6) : m)));
 }
 function frameTo(sec, smooth) {
   const y = sectionY(sec);
@@ -1134,12 +1187,96 @@ function frameTo(sec, smooth) {
 }
 /* La mise en page vient de changer (fenêtre, police) : si l'on n'a pas bougé depuis le clic sur l'onglet, on recadre. */
 function reframe() {
-  fitSections(true);
+  fitSections(true); fitGallery();
   if (state.frame && state.view === 'home' && !state.frame.hidden) frameTo(state.frame, false);
 }
 ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function (ev) {
   window.addEventListener(ev, function () { state.frame = null; }, { capture: true, passive: true });
 });
+
+/* ══ GALERIE EN RANGÉES (Photographie) ══
+   Le découpage en rangées est choisi pour que l'écran d'arrivée montre le bandeau puis des rangées entières, la
+   suivante commençant juste sous l'écran. Entre deux découpages, les rangées suivent la largeur toutes seules.
+   Sur écran tactile (la hauteur bouge avec les barres du navigateur), on veille seulement à ce que la première
+   rangée tienne à l'écran. */
+function fitGallery(again) {
+  const view = VIEWS.photo, box = $('.jrows', view);
+  if (view.hidden || !box) return;
+  const head = $('.phead', view), items = $$('button', box), N = items.length, wide = view.clientWidth;
+  const ar = items.map(function (b) { return +b.getAttribute('data-ar') || 1.5; });
+  view.style.removeProperty('--col'); view.style.removeProperty('--air');
+  const g = parseFloat(getComputedStyle(box).rowGap) || 0, W = box.clientWidth, navH = nav.offsetHeight;
+  const sum = function (r) { let s = 0; for (let k = r[0]; k < r[1]; k++) s += ar[k]; return s; };
+  /* Hauteur des n premières rangées pour une page de largeur w (elle suit w en ligne droite) */
+  const tall = function (rows, n, w) { let h = (n - 1) * g; for (let r = 0; r < n; r++) h += (w - (rows[r][1] - rows[r][0] - 1) * g) / sum(rows[r]); return h; };
+  /* Découpage dont les rangées, sur toute la largeur, s'écartent le moins possible de la hauteur t */
+  const cut = function (t) {
+    const best = [0], from = [0];
+    for (let j = 1; j <= N; j++) {
+      best[j] = Infinity;
+      for (let i = Math.max(0, j - 8); i < j; i++) {
+        const c = best[i] + Math.pow(Math.log(tall([[i, j]], 1, W) / t), 2);
+        if (c < best[j]) { best[j] = c; from[j] = i; }
+      }
+    }
+    const rows = [];
+    for (let j = N; j > 0; j = from[j]) rows.unshift([from[j], j]);
+    return rows;
+  };
+  const choose = function (band) {
+    const fill = window.innerHeight - band - 2 * g + 2;             /* à remplir : la rangée suivante commence 2 px sous l'écran */
+    const pref = Math.max(120, Math.min(Math.max(220, Math.min(480, 0.34 * W)), fill));   /* hauteur de rangée visée */
+    const amax = Math.min(110, 0.6 * (band - navH)), wmin = 0.75 * W;
+    let pick = null;
+    if (!touchOnly && fill >= 120) {
+      const seen = {};
+      for (let t = 90; t <= Math.max(pref, fill) * 1.3; t += 5) {
+        const rows = cut(t), key = rows.join('|');
+        if (seen[key]) continue;
+        seen[key] = 1;
+        for (let n = 1; n <= rows.length; n++) {
+          const full = tall(rows, n, W), zero = tall(rows, n, 0);
+          let col = W, air = 0;
+          if (full > fill) { col = (fill - zero) * W / (full - zero); if (col < wmin) break; }   /* trop haut : la page se resserre */
+          else if (n < rows.length) { air = fill - full; if (air > amax) continue; }            /* trop bas : le bandeau prend de la hauteur */
+          /* On préfère des rangées proches de la hauteur visée, un bandeau qui reste bas et une page pas trop resserrée */
+          let dev = 0;
+          rows.forEach(function (r) { dev += Math.pow(Math.log(tall([r], 1, col) / pref), 2); });
+          const score = dev / rows.length + 0.08 * Math.pow(air / 40, 2) + 2 * Math.pow(1 - col / W, 2);
+          if (!pick || score < pick.score) pick = { rows: rows, n: n, col: col, air: air, score: score };
+        }
+      }
+    }
+    if (!pick) {                                                    /* à défaut : la première rangée tient à l'écran */
+      let t = pref, rows = cut(t);
+      while (t > 90 && tall(rows, 1, W) > fill) { t -= 10; rows = cut(t); }
+      pick = { rows: rows, n: 0, col: W, air: 0 };
+    }
+    return pick;
+  };
+  let band = head.offsetHeight, pick = null;
+  for (let pass = 0; pass < 2; pass++) {
+    pick = choose(band);
+    if (pick.col < W - 0.5) view.style.setProperty('--col', Math.floor(pick.col) + 'px'); else view.style.removeProperty('--col');
+    const now = head.offsetHeight;                                  /* le texte du bandeau a pu changer de hauteur avec la largeur */
+    if (Math.abs(now - band) < 1) break;
+    band = now;
+  }
+  if (pick.air > 0.5) view.style.setProperty('--air', pick.air.toFixed(1) + 'px');
+  const sig = pick.rows.join('|');
+  if (box.getAttribute('data-rows') !== sig) {
+    const frag = document.createDocumentFragment();
+    pick.rows.forEach(function (r) {
+      const row = document.createElement('div');
+      row.className = 'jrow';
+      for (let k = r[0]; k < r[1]; k++) row.appendChild(items[k]);
+      frag.appendChild(row);
+    });
+    box.textContent = ''; box.appendChild(frag); box.setAttribute('data-rows', sig);
+  }
+  /* Les rangées posées, la barre de défilement a pu apparaître et rétrécir la page : on refait le calcul une fois. */
+  if (again !== true && view.clientWidth !== wide) fitGallery(true);
+}
 
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
@@ -1166,6 +1303,7 @@ function route() {
   state.view = view;
 
   state.frame = null;
+  if (view === 'photo') fitGallery();
   if (view === 'home') fitSections(!touchOnly || viaClick || first);
   if (view !== 'home') { jump(0); }
   else if (section && !section.hidden && (viaClick || first)) frameTo(section, from === 'home' && !first);
@@ -1213,7 +1351,7 @@ $('#lang-btn').addEventListener('click', function () {
   if (state.view === 'canal') renderCanal();
   if (state.view === 'photo') renderPhoto();
   if (state.view === 'home') document.title = t('title.home');
-  observe(true); fitSections(true); jump(y);
+  observe(true); fitSections(true); fitGallery(); jump(y);
 });
 
 /* Bouton de lecture posé sur l'affiche d'un extrait */
